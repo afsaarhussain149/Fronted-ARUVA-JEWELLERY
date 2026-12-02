@@ -1,0 +1,104 @@
+<section class="account-page">
+  @if (supabase.recoveryMode() && supabase.user()) {
+    <div class="account-card">
+      <div class="account-logo"><span>✿</span><b>ARUVA</b><small>JEWELLERS</small></div>
+      <p class="eyebrow">ALMOST DONE</p>
+      <h1>New password</h1>
+      <p class="account-intro">Choose a new password for your ARUVA account.</p>
+      <form (ngSubmit)="saveNewPassword()">
+        <label class="form-field">New password<input type="password" name="newPassword" [(ngModel)]="newPassword" minlength="6" required autocomplete="new-password" placeholder="At least 6 characters" /></label>
+        <button class="checkout-submit mt-5" type="submit" [disabled]="busy()">{{ busy() ? 'PLEASE WAIT…' : 'SAVE PASSWORD' }} <span>→</span></button>
+      </form>
+      @if (errorMessage()) { <p class="account-error" role="alert">{{ errorMessage() }}</p> }
+    </div>
+  } @else if (supabase.user(); as user) {
+    <div class="account-card account-wide">
+      <div class="account-logo"><span>✿</span><b>ARUVA</b><small>JEWELLERS</small></div>
+      <p class="eyebrow">MY ACCOUNT</p>
+      <h1>Hello, {{ supabase.displayName() }}.</h1>
+
+      <div class="account-rows">
+        <div class="account-row"><span>Email</span><b>{{ user.email }}</b><i class="chip" [class.chip-ok]="supabase.emailVerified()">{{ supabase.emailVerified() ? 'Verified' : 'Not verified' }}</i></div>
+        <div class="account-row"><span>Mobile</span><b>{{ supabase.phoneVerified() ? (user.phone ? '+' + user.phone.replace('+', '') : '') : 'Not added yet' }}</b><i class="chip" [class.chip-ok]="supabase.phoneVerified()">{{ supabase.phoneVerified() ? 'Verified' : 'Needs verification' }}</i></div>
+      </div>
+
+      @if (!supabase.phoneVerified()) {
+        <div class="verify-box">
+          <h2>Verify your mobile number</h2>
+          <p>We use a one-time code to keep Cash on Delivery orders safe.</p>
+          @if (!otpSentTo()) {
+            <form (ngSubmit)="sendOtp()" class="verify-form">
+              <input type="tel" name="phoneInput" [(ngModel)]="phoneInput" inputmode="tel" autocomplete="tel" placeholder="Mobile number, e.g. 9876543210" />
+              <button type="submit" class="gold-button" [disabled]="busy()">Send code <span>→</span></button>
+            </form>
+          } @else {
+            <form (ngSubmit)="verifyOtp()" class="verify-form">
+              <input type="text" name="otp" [(ngModel)]="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" />
+              <button type="submit" class="gold-button" [disabled]="busy()">Verify <span>→</span></button>
+            </form>
+            <button type="button" class="account-mode-link mt-3" (click)="otpSentTo.set('')">Use a different number</button>
+          }
+        </div>
+      }
+      @if (errorMessage()) { <p class="account-error" role="alert">{{ errorMessage() }}</p> }
+      @if (message()) { <p class="account-success" role="status">{{ message() }}</p> }
+
+      <div class="orders-block">
+        <h2>My orders</h2>
+        @if (ordersError()) { <p class="account-error">{{ ordersError() }}</p> }
+        @else if (!ordersLoaded()) { <p class="muted-note">Loading your orders…</p> }
+        @else if (!orders().length) { <p class="muted-note">You have not placed an order yet. <a routerLink="/collections/all" class="text-link">Explore jewellery →</a></p> }
+        @else {
+          @for (order of orders(); track order.id) {
+            <article class="order-card">
+              <header><b>{{ order.orderNumber }}</b><span class="status-chip status-{{ order.status }}">{{ order.status }}</span></header>
+              <p class="muted-note">{{ order.createdAt | date:'dd MMM yyyy, h:mm a' }} · Cash on Delivery</p>
+              <ul>@for (item of order.items; track $index) {<li><span>{{ item.quantity }} × {{ item.name }}</span><b>₹{{ item.lineTotal | number }}</b></li>}</ul>
+              <footer><span>Total</span><b>₹{{ order.total | number }}</b></footer>
+            </article>
+          }
+        }
+      </div>
+
+      <div class="account-actions">
+        @if (supabase.isAdmin()) { <a routerLink="/admin" class="gold-button">Open store admin <span>→</span></a> }
+        <button type="button" class="admin-cancel-button" (click)="signOut()">Sign out</button>
+      </div>
+    </div>
+  } @else {
+    <div class="account-card">
+      <div class="account-logo"><span>✿</span><b>ARUVA</b><small>JEWELLERS</small></div>
+      <p class="eyebrow">WELCOME TO ARUVA</p>
+      <h1>{{ mode() === 'signin' ? 'Come on in.' : mode() === 'signup' ? 'Join the circle.' : 'Reset password' }}</h1>
+      <p class="account-intro">
+        {{ mode() === 'signin' ? 'Sign in to place orders, track them and save your favourite pieces.'
+          : mode() === 'signup' ? 'Create an account to enjoy a more personal ARUVA experience.'
+          : 'Enter your email and we will send you a link to choose a new password.' }}
+      </p>
+
+      <form (ngSubmit)="submit()" #accountForm="ngForm">
+        @if (mode() === 'signup') {
+          <label class="form-field">Full name<input type="text" name="fullName" [(ngModel)]="fullName" required placeholder="Enter your full name" autocomplete="name" /></label>
+        }
+        <label class="form-field mt-4">Email address<input type="email" name="email" [(ngModel)]="email" required email placeholder="Enter your email address" autocomplete="email" /></label>
+        @if (mode() !== 'forgot') {
+          <label class="form-field mt-4">Password<input type="password" name="password" [(ngModel)]="password" required minlength="6" placeholder="Enter your password" [autocomplete]="mode() === 'signin' ? 'current-password' : 'new-password'" /></label>
+        }
+        <button class="checkout-submit mt-5" type="submit" [disabled]="busy() || accountForm.invalid">
+          {{ busy() ? 'PLEASE WAIT…' : (mode() === 'signin' ? 'SIGN IN' : mode() === 'signup' ? 'CREATE ACCOUNT' : 'SEND RESET LINK') }} <span>→</span>
+        </button>
+      </form>
+
+      @if (mode() === 'signin') { <p class="account-fineprint"><button type="button" class="account-mode-link" (click)="setMode('forgot')">Forgot your password?</button></p> }
+      @if (errorMessage()) { <p class="account-error" role="alert">{{ errorMessage() }}</p> }
+      @if (message()) { <p class="account-success" role="status">{{ message() }}</p> }
+      @if (needsConfirmation()) { <p class="account-fineprint"><button type="button" class="account-mode-link" (click)="resendConfirmation()">Send the confirmation email again</button></p> }
+
+      <div class="account-help">
+        @if (mode() === 'signin') { New to ARUVA? <button type="button" class="account-mode-link" (click)="setMode('signup')">Create an account</button> }
+        @else { Already have an account? <button type="button" class="account-mode-link" (click)="setMode('signin')">Sign in</button> }
+      </div>
+      <div class="account-help account-discover"><a routerLink="/collections/all">Discover our collection</a></div>
+    </div>
+  }
+</section>

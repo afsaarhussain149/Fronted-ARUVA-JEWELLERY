@@ -1,0 +1,35 @@
+<section class="collection-hero">
+  <div class="mx-auto max-w-[1240px] px-5 py-10 text-center sm:py-14">
+    <div class="breadcrumbs justify-center"><a routerLink="/">Home</a><span>/</span><span>{{ title }}</span></div>
+    <p class="eyebrow mt-5">CURATED FOR YOU</p>
+    <h1 class="font-display text-4xl text-[#512a20] sm:text-5xl">{{ title }}</h1>
+    <p class="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#826b5b]">{{ description }}</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-[1240px] px-4 py-9 sm:px-7 sm:py-12">
+  @if (query()) { <div class="mb-5 flex items-center justify-between rounded-xl bg-[#f8f0e3] px-4 py-3 text-sm"><span>Search results for <b>“{{ query() }}”</b></span><button type="button" class="text-[#8a4b2d] underline" (click)="query.set('')">Clear search</button></div> }
+  <div class="collection-toolbar">
+    <div class="flex items-center gap-3"><button class="filter-toggle" type="button" (click)="filtersOpen.set(!filtersOpen())">☷ Filters <span class="lg:hidden">({{ filteredProducts().length }})</span></button><span class="hidden text-xs text-[#987f6b] sm:inline">{{ filteredProducts().length }} pieces</span></div>
+    <label class="sort-control"><span>Sort by</span><select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)"><option value="featured">Featured</option><option value="newest">Newest</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option></select></label>
+  </div>
+  <div class="collection-layout">
+    <aside class="filter-panel" [class.filters-visible]="filtersOpen()">
+      <div class="filter-heading"><b>Filters</b><button type="button" (click)="clearFilters()">Clear all</button></div>
+      <div class="filter-group"><h3>Categories</h3><a routerLink="/collections/all" [class.filter-selected]="slug() === 'all'">Shop All <span>→</span></a>@for (category of categories; track category.slug) {<a [routerLink]="['/collections', category.slug]" [class.filter-selected]="slug() === category.slug">{{ category.name }} <span>→</span></a>}</div>
+      <div class="filter-group"><h3>Price range</h3><div class="flex items-center justify-between text-xs text-[#8a7565]"><span>₹0</span><b>₹{{ maxPrice() | number }}</b></div><input class="price-range" type="range" min="0" [max]="priceCeiling()" step="50" [ngModel]="maxPrice()" (ngModelChange)="maxPriceChoice.set(+$event)" /><p class="filter-hint">Drag to set your maximum budget</p></div>
+      <div class="filter-group"><h3>Colour / Finish</h3>@for (color of availableColors(); track color) {<label class="filter-check"><input type="checkbox" [checked]="selectedColors().includes(color)" (change)="toggleColor(color)" /><span>{{ color }}</span></label>}</div>
+      <div class="filter-group"><h3>Availability</h3><label class="filter-check"><input type="checkbox" [checked]="inStockOnly()" (change)="inStockOnly.set(!inStockOnly())" /><span>In stock only</span></label></div>
+      <button type="button" class="apply-filter lg:hidden" (click)="filtersOpen.set(false)">Show {{ filteredProducts().length }} pieces</button>
+    </aside>
+    <div class="collection-products">
+      @if (!store.loaded()) {
+        <div class="empty-state"><span class="empty-icon">✧</span><h2>Loading the collection…</h2></div>
+      } @else if (filteredProducts().length) {
+        <div class="product-grid collection-grid">@for (product of filteredProducts(); track product.id) {<app-product-card [product]="product" />}</div>
+      } @else {
+        <div class="empty-state"><span class="empty-icon">✧</span><h2>No pieces found</h2><p>Try changing your search or clearing a few filters.</p><button type="button" class="gold-button" (click)="clearFilters(); query.set('')">Clear filters <span>→</span></button></div>
+      }
+    </div>
+  </div>
+</section>

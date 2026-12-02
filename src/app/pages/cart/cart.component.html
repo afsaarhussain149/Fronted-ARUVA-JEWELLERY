@@ -1,0 +1,16 @@
+<section class="page-banner"><div class="breadcrumbs justify-center"><a routerLink="/">Home</a><span>/</span><span>Your Bag</span></div><p class="eyebrow mt-4">A FEW LOVELY THINGS</p><h1>Your Shopping Bag</h1><p>Review your favourites before they come home to you.</p></section>
+<section class="mx-auto max-w-[1180px] px-4 py-10 sm:px-7 sm:py-14">
+  @if (store.cartItems().length) {
+    <div class="cart-layout">
+      <div class="cart-items-panel"><div class="cart-table-heading"><span>ITEM</span><span>PRICE</span><span>QUANTITY</span><span>TOTAL</span></div>
+        @for (line of store.cartItems(); track line.productId) {
+          <div class="cart-line"><a [routerLink]="['/products', line.product.slug]" class="cart-thumb"><img [src]="line.product.image" [alt]="line.product.name" /></a><div class="cart-product-info"><a [routerLink]="['/products', line.product.slug]">{{ line.product.name }}</a><small>{{ line.product.category }}{{ line.product.finish ? ' · ' + line.product.finish : '' }}</small><button type="button" (click)="store.removeFromCart(line.productId)">Remove</button></div><span class="cart-unit-price">₹{{ line.product.price | number }}</span><div class="quantity-stepper cart-quantity"><button type="button" (click)="store.setQuantity(line.productId, line.quantity - 1)" aria-label="Decrease quantity">−</button><span>{{ line.quantity }}</span><button type="button" (click)="store.setQuantity(line.productId, line.quantity + 1)" [disabled]="line.quantity >= store.maxQuantity(line.product)" aria-label="Increase quantity">＋</button></div><b class="cart-line-total">₹{{ line.product.price * line.quantity | number }}</b></div>
+        }
+        <div class="cart-continue"><a routerLink="/collections/all">← Continue shopping</a><span>Taxes included where applicable</span></div>
+      </div>
+      <aside class="order-summary"><h2>Order Summary</h2><div class="summary-row"><span>Subtotal</span><b>₹{{ store.cartSubtotal() | number }}</b></div><div class="summary-row"><span>Shipping</span><b>{{ shipping ? ('₹' + shipping) : 'FREE' }}</b></div>@if (shipping) {<p class="shipping-nudge">Add ₹{{ freeShippingGap | number }} more for free shipping.</p>}<div class="summary-divider"></div><div class="summary-total"><span>Estimated total</span><b>₹{{ total | number }}</b></div><p class="summary-note">Shipping, taxes and discounts are calculated at checkout.</p><a routerLink="/checkout" class="checkout-button">PROCEED TO CHECKOUT <span>→</span></a><div class="secure-note">♢ Secure checkout · Your details stay protected</div></aside>
+    </div>
+  } @else {
+    <div class="empty-state"><span class="empty-icon">♡</span><h2>Your bag is waiting for something lovely</h2><p>You haven't added any pieces yet. Explore the collection and find something you love.</p><a routerLink="/collections/all" class="gold-button">Explore jewellery <span>→</span></a></div>
+  }
+</section>

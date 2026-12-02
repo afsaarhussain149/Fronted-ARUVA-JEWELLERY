@@ -1,0 +1,9 @@
+<section class="page-banner"><div class="breadcrumbs justify-center"><a routerLink="/">Home</a><span>/</span><span>Wishlist</span></div><p class="eyebrow mt-4">SAVED WITH LOVE</p><h1>Your Wishlist</h1><p>Your little collection of pieces to come back to.</p></section>
+<section class="mx-auto max-w-[1240px] px-4 py-12 sm:px-7 sm:py-16">
+  @if (store.wishlistProducts().length) {
+    <div class="mb-6 flex items-center justify-between text-sm text-[#8a7565]"><span>{{ store.wishlistProducts().length }} saved pieces</span><a routerLink="/collections/all" class="text-link">Continue exploring →</a></div>
+    <div class="product-grid">@for (product of store.wishlistProducts(); track product.id) {<app-product-card [product]="product" />}</div>
+  } @else {
+    <div class="empty-state"><span class="empty-icon">♡</span><h2>Keep the pieces you love close</h2><p>Tap the heart on any product to save it here for later.</p><a routerLink="/collections/all" class="gold-button">Find your favourites <span>→</span></a></div>
+  }
+</section>

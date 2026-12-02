@@ -1,0 +1,95 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a routerLink="/" class="admin-brand"><span>✿</span><b>ARUVA</b><small>STORE STUDIO</small></a>
+    <p class="admin-nav-label">WORKSPACE</p>
+    <button type="button" [class.active]="activeTab() === 'overview'" (click)="setTab('overview')"><span>◫</span> Overview</button>
+    <button type="button" [class.active]="activeTab() === 'products'" (click)="setTab('products')"><span>◇</span> Products <i>{{ products().length }}</i></button>
+    <button type="button" [class.active]="activeTab() === 'categories'" (click)="setTab('categories')"><span>◉</span> Categories <i>{{ categories().length }}</i></button>
+    <button type="button" [class.active]="activeTab() === 'orders'" (click)="setTab('orders')"><span>▤</span> Orders <i>{{ orders().length }}</i></button>
+    <button type="button" [class.active]="activeTab() === 'banners'" (click)="setTab('banners')"><span>▧</span> Banners & Media</button>
+    <div class="admin-sidebar-bottom"><p class="admin-nav-label">QUICK LINKS</p><a routerLink="/">↗ View storefront</a><a routerLink="/account">♡ My account</a><button type="button" (click)="refresh()">↻ Refresh data</button><div class="admin-mode"><span></span><div><b>Live store</b><small>Connected to Supabase</small></div></div></div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-topbar"><div><p class="eyebrow">{{ weekday }} · ARUVA JEWELLERS</p><h1>{{ activeTab() === 'overview' ? greeting() : activeTab() === 'products' ? 'Product studio' : activeTab() === 'categories' ? 'Category studio' : activeTab() === 'orders' ? 'Order management' : 'Storefront media' }}</h1></div><div class="admin-top-actions"><a routerLink="/" class="admin-view-link">View store ↗</a><span class="admin-avatar">A</span></div></header>
+
+    @if (loadError()) {
+      <div class="admin-demo-warning"><span>⚠</span><div><b>We could not load your store data</b><p>{{ loadError() }}</p></div><button type="button" class="admin-text-button" (click)="refresh()">Try again</button></div>
+    } @else if (loading() && !products().length && !orders().length) {
+      <div class="admin-demo-warning"><span>…</span><div><b>Loading your store</b><p>Fetching products, orders and media.</p></div></div>
+    }
+
+    @if (activeTab() === 'overview') {
+      <section class="admin-content">
+        <div class="admin-welcome"><div><p class="eyebrow">YOUR STORE AT A GLANCE</p><h2>Welcome to your little corner of ARUVA.</h2><p>Keep your collections fresh and your customer experience lovely.</p></div><button type="button" class="admin-primary-button" (click)="setTab('products'); openNewProduct()">＋ Add a product</button></div>
+        <div class="admin-stat-grid"><article><span class="stat-icon">◇</span><small>Live products</small><b>{{ activeProductCount() }}</b><em>{{ lowStock().length }} low on stock</em></article><article><span class="stat-icon">▤</span><small>Orders</small><b>{{ orders().length }}</b><em>{{ openOrders() }} to process</em></article><article><span class="stat-icon">₹</span><small>Order value</small><b>₹{{ revenue() | number }}</b><em>Excl. cancelled & refunded</em></article><article><span class="stat-icon">◉</span><small>Categories</small><b>{{ categories().length }}</b><em>{{ banners().length }} homepage banners</em></article></div>
+        @if (lowStock().length) {
+          <div class="admin-panel-card"><div class="admin-panel-heading"><div><h3>Running low</h3><p>Pieces with 3 or fewer left</p></div><button type="button" class="admin-text-button" (click)="setTab('products')">Manage stock →</button></div><div class="admin-mini-products">@for (product of lowStock().slice(0, 5); track product.id) {<div><img [src]="product.image" [alt]="product.name"/><span><b>{{ product.name }}</b><small>{{ product.stock }} left</small></span><strong>₹{{ product.price | number }}</strong></div>}</div></div>
+        }
+        <div class="admin-panel-card"><div class="admin-panel-heading"><div><h3>Recently added products</h3><p>Your latest pieces in the catalogue</p></div><button type="button" class="admin-text-button" (click)="setTab('products')">Manage products →</button></div><div class="admin-mini-products">@for (product of products().slice(0, 5); track product.id) {<div><img [src]="product.image" [alt]="product.name"/><span><b>{{ product.name }}</b><small>{{ product.category || 'Uncategorised' }}</small></span><strong>₹{{ product.price | number }}</strong></div>}</div></div>
+        <div class="admin-shortcut-grid"><button type="button" (click)="setTab('products'); openNewProduct()"><span>＋</span><b>Add a new product</b><small>Photos, pricing and stock</small></button><button type="button" (click)="setTab('orders')"><span>▤</span><b>Review orders</b><small>{{ openOrders() }} waiting for you</small></button><button type="button" (click)="setTab('banners'); openNewBanner()"><span>▧</span><b>Update homepage banner</b><small>Change your storefront visuals</small></button></div>
+      </section>
+    }
+
+    @if (activeTab() === 'products') {
+      <section class="admin-content">
+        <div class="admin-section-toolbar"><div><h2>Products <span>{{ products().length }}</span></h2><p>Add, edit, hide and restock your jewellery.</p></div><button type="button" class="admin-primary-button" (click)="openNewProduct()">＋ Add product</button></div>
+        @if (showProductForm()) {
+          <div class="admin-editor-card"><div class="admin-panel-heading"><div><h3>{{ editingProductId() ? 'Edit product' : 'Create a product' }}</h3><p>Saved straight to your live store.</p></div><button class="admin-close" type="button" (click)="showProductForm.set(false)">✕</button></div>
+            <div class="admin-editor-grid">
+              <label class="admin-field">Product name<input name="pname" [(ngModel)]="productDraft.name" placeholder="e.g. Floral Drop Earrings" /></label>
+              <label class="admin-field">Category<select name="pcategory" [(ngModel)]="productDraft.categoryId"><option value="">No category</option>@for (category of categories(); track category.id) {<option [value]="category.id">{{ category.name }}</option>}</select></label>
+              <label class="admin-field">Selling price (₹)<input name="pprice" type="number" min="1" step="1" [(ngModel)]="productDraft.price" /></label>
+              <label class="admin-field">MRP / compare-at price (₹)<input name="pcompare" type="number" min="0" step="1" [(ngModel)]="productDraft.compareAt" placeholder="Optional" /></label>
+              <label class="admin-field">Stock quantity<input name="pstock" type="number" min="0" step="1" [(ngModel)]="productDraft.stock" /></label>
+              <label class="admin-field">SKU (optional)<input name="psku" [(ngModel)]="productDraft.sku" placeholder="ARU-013" /></label>
+              <label class="admin-field">Finish<input name="pfinish" [(ngModel)]="productDraft.finish" placeholder="Gold tone / Silver tone" /></label>
+              <label class="admin-field">Material<input name="pmaterial" [(ngModel)]="productDraft.material" placeholder="Premium alloy" /></label>
+              <label class="admin-field full-span">Colours (comma separated)<input name="pcolors" [(ngModel)]="productDraft.colorsText" placeholder="Gold, Silver, Rose Gold" /></label>
+              <label class="admin-field full-span">Description<textarea name="pdescription" rows="3" [(ngModel)]="productDraft.description" placeholder="Write a short product description..."></textarea></label>
+              <label class="admin-field">Badge<select name="pbadge" [(ngModel)]="productDraft.badge"><option value="">No badge</option><option>Bestseller</option><option>New Arrival</option><option>Great Value</option></select></label>
+              <label class="admin-check-field"><input name="pactive" type="checkbox" [(ngModel)]="productDraft.active" /> Visible in the store</label>
+              <label class="admin-check-field"><input name="pfeatured" type="checkbox" [(ngModel)]="productDraft.featured" /> Show in Bestsellers / featured</label>
+              <label class="admin-check-field"><input name="pnew" type="checkbox" [(ngModel)]="productDraft.isNew" /> Mark as new arrival</label>
+              <div class="admin-field full-span"><span>Photos (the first one is the main photo)</span>
+                <div class="admin-image-grid">@for (url of productImageUrls(); track $index; let i = $index) {<figure class="admin-thumb"><img [src]="url" alt="Product photo {{ i + 1 }}" />@if (i === 0) {<span class="main-tag">Main</span>}<figcaption>@if (i > 0) {<button type="button" (click)="makeMainImage(i)">Make main</button>}<button type="button" class="delete-action" (click)="removeImage(i)">Remove</button></figcaption></figure>}</div>
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple (change)="onProductPhotos($event)" [disabled]="uploading()" />
+                <small>{{ uploading() ? 'Uploading…' : 'JPG, PNG, WEBP or AVIF, up to 10 MB each. Uploaded to your Supabase storage.' }}</small>
+                <div class="url-add"><input name="pimageurl" [(ngModel)]="imageUrlInput" placeholder="…or paste an https:// image link" /><button type="button" class="admin-cancel-button" (click)="addImageUrl()">Add link</button></div>
+              </div>
+            </div>
+            <div class="admin-editor-actions"><button type="button" class="admin-cancel-button" (click)="showProductForm.set(false)">Cancel</button><button type="button" class="admin-primary-button" [disabled]="saving() || uploading()" (click)="saveProduct()">{{ saving() ? 'Saving…' : (editingProductId() ? 'Save changes' : 'Add product') }} →</button></div>
+          </div>
+        }
+        <div class="admin-panel-card"><div class="admin-table-toolbar"><label class="admin-search"><span>⌕</span><input [ngModel]="productSearch()" (ngModelChange)="productSearch.set($event)" placeholder="Search products..." /></label><span>{{ filteredProducts().length }} products shown</span></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>PRODUCT</th><th>CATEGORY</th><th>PRICE</th><th>STOCK</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>@for (product of filteredProducts(); track product.id) {<tr><td><div class="admin-product-cell"><img [src]="product.image" [alt]="product.name"/><span><b>{{ product.name }}</b><small>{{ product.sku || product.slug }}</small></span></div></td><td>{{ product.category || '—' }}</td><td><b>₹{{ product.price | number }}</b>@if (product.compareAt) {<small class="table-muted">MRP ₹{{ product.compareAt | number }}</small>}</td><td><b>{{ product.stock }}</b></td><td><span class="stock-status" [class.out-stock]="!product.active || !product.inStock">{{ !product.active ? 'Hidden' : product.inStock ? 'Live' : 'Sold out' }}</span></td><td><div class="table-actions"><button type="button" (click)="editProduct(product)">Edit</button><button type="button" (click)="toggleActive(product)">{{ product.active ? 'Hide' : 'Show' }}</button><button type="button" class="delete-action" (click)="deleteProduct(product)">Delete</button></div></td></tr>} @empty {<tr><td colspan="6" class="table-empty">No products match your search.</td></tr>}</tbody></table></div></div>
+      </section>
+    }
+
+    @if (activeTab() === 'categories') {
+      <section class="admin-content">
+        <div class="admin-section-toolbar"><div><h2>Categories <span>{{ categories().length }}</span></h2><p>Update the round category images and labels shown across the storefront.</p></div><button class="admin-primary-button" type="button" (click)="openNewCategory()">＋ Add category</button></div>
+        @if (showCategoryForm()) {
+          <div class="admin-editor-card"><div class="admin-panel-heading"><div><h3>{{ editingCategoryId() ? 'Edit category' : 'Create a category' }}</h3><p>Changes appear in the storefront navigation straight away.</p></div><button type="button" class="admin-close" (click)="showCategoryForm.set(false)">✕</button></div>
+            <div class="admin-editor-grid"><label class="admin-field">Category name<input name="cname" [(ngModel)]="categoryDraft.name" placeholder="e.g. Anklets" /></label><label class="admin-field">Short subtitle<input name="csubtitle" [(ngModel)]="categoryDraft.subtitle" placeholder="A little detail for every day" /></label><label class="admin-field">Display order<input name="csort" type="number" step="1" [(ngModel)]="categoryDraft.sortOrder" /></label><label class="admin-check-field"><input name="cactive" type="checkbox" [(ngModel)]="categoryDraft.active" /> Visible in the store</label><label class="admin-field full-span">Category image<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="onCategoryPhoto($event)" [disabled]="uploading()" /><small>{{ uploading() ? 'Uploading…' : 'A square photo works best.' }}</small></label></div>
+            @if (categoryImageUrl()) {<div class="admin-image-preview"><img [src]="categoryImageUrl()" alt="Category preview"/><span>Category circle preview</span></div>}
+            <div class="admin-editor-actions"><button type="button" class="admin-cancel-button" (click)="showCategoryForm.set(false)">Cancel</button><button type="button" class="admin-primary-button" [disabled]="saving() || uploading()" (click)="saveCategory()">{{ saving() ? 'Saving…' : 'Save category' }} →</button></div>
+          </div>
+        }
+        <div class="admin-category-grid">@for (category of categories(); track category.id) {<article class="admin-category-card"><img [src]="category.image" [alt]="category.name"/><div><b>{{ category.name }}</b><small>{{ category.active ? (category.subtitle || 'Store category') : 'Hidden from the store' }}</small><code>/collections/{{ category.slug }}</code><div class="table-actions"><button type="button" (click)="editCategory(category)">Edit</button><button type="button" class="delete-action" (click)="deleteCategory(category)">Delete</button></div></div></article>} @empty {<div class="admin-empty"><span>◉</span><h3>No categories yet</h3><p>Add your first store category.</p></div>}</div>
+      </section>
+    }
+
+    @if (activeTab() === 'orders') {
+      <section class="admin-content"><div class="admin-section-toolbar"><div><h2>Orders <span>{{ orders().length }}</span></h2><p>Every order placed on your store. Change the status as you pack and ship.</p></div></div><div class="admin-panel-card">@if (orders().length) {<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>PAYMENT</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody>@for (order of orders(); track order.id) {<tr class="order-row" (click)="toggleOrder(order.id)"><td><b>{{ order.orderNumber }}</b><small class="table-muted">{{ order.items.length }} line item(s) · tap for details</small></td><td><b>{{ order.customer }}</b><small class="table-muted">{{ order.phone }} · {{ order.email }}</small></td><td>{{ order.createdAt | date:'dd MMM yyyy, h:mm a' }}</td><td>COD · {{ order.paymentStatus }}</td><td><b>₹{{ order.total | number }}</b></td><td (click)="$event.stopPropagation()"><select class="status-select" [ngModel]="order.status" (ngModelChange)="updateStatus(order, $event)" [disabled]="order.status === 'cancelled' || order.status === 'refunded'">@for (status of statuses; track status) {<option [value]="status">{{ status }}</option>}</select></td></tr>
+        @if (expandedOrder() === order.id) {<tr class="order-detail"><td colspan="6"><div class="order-detail-grid"><div><h4>Deliver to</h4><p>{{ order.customer }}<br>{{ order.address }}<br>{{ order.phone }}</p></div><div><h4>Items</h4>@for (item of order.items; track $index) {<p>{{ item.quantity }} × {{ item.name }} — ₹{{ item.lineTotal | number }}</p>}</div><div><h4>Amounts</h4><p>Subtotal ₹{{ order.subtotal | number }}<br>Shipping ₹{{ order.shipping | number }}<br>@if (order.discount) {Discount −₹{{ order.discount | number }} ({{ order.couponCode }})<br>}<b>Total ₹{{ order.total | number }}</b></p></div></div></td></tr>}
+        }</tbody></table></div>} @else {<div class="admin-empty"><span>▤</span><h3>No orders just yet</h3><p>Orders placed from your storefront will appear here.</p><a routerLink="/collections/all">Explore storefront →</a></div>}</div></section>
+    }
+
+    @if (activeTab() === 'banners') {
+      <section class="admin-content"><div class="admin-section-toolbar"><div><h2>Banners & Media <span>{{ banners().length }}</span></h2><p>Manage the images and copy that introduce your collections.</p></div><button class="admin-primary-button" type="button" (click)="openNewBanner()">＋ Add banner</button></div>
+        @if (showBannerForm()) {<div class="admin-editor-card"><div class="admin-panel-heading"><div><h3>{{ editingBannerId() ? 'Edit banner' : 'Add a banner' }}</h3><p>Shown in the homepage slider, in display order.</p></div><button type="button" class="admin-close" (click)="showBannerForm.set(false)">✕</button></div><div class="admin-editor-grid"><label class="admin-field">Main heading<input name="btitle" [(ngModel)]="bannerDraft.title" placeholder="Timeless Jewellery" /></label><label class="admin-field">Subheading<input name="bsubtitle" [(ngModel)]="bannerDraft.subtitle" placeholder="for Every Occasion" /></label><label class="admin-field">Link destination<input name="blink" [(ngModel)]="bannerDraft.link" placeholder="/collections/new-arrivals" /></label><label class="admin-field">Display order<input name="bsort" type="number" step="1" [(ngModel)]="bannerDraft.sortOrder" /></label><label class="admin-check-field"><input name="bactive" type="checkbox" [(ngModel)]="bannerDraft.active" /> Visible in the store</label><label class="admin-field full-span">Banner image<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" (change)="onBannerPhoto($event)" [disabled]="uploading()" /><small>{{ uploading() ? 'Uploading…' : 'A wide image (about 1800 × 800) works best.' }}</small></label></div>@if (bannerImageUrl()) {<div class="admin-banner-preview"><img [src]="bannerImageUrl()" alt="Banner preview"/></div>}<div class="admin-editor-actions"><button type="button" class="admin-cancel-button" (click)="showBannerForm.set(false)">Cancel</button><button type="button" class="admin-primary-button" [disabled]="saving() || uploading()" (click)="saveBanner()">{{ saving() ? 'Saving…' : 'Save banner' }} →</button></div></div>}
+        <div class="admin-banner-list">@for (banner of banners(); track banner.id) {<article class="admin-banner-card"><img [src]="banner.image" [alt]="banner.title"/><div><small>HOMEPAGE BANNER{{ banner.active ? '' : ' · HIDDEN' }}</small><h3>{{ banner.title }}</h3><p>{{ banner.subtitle }}</p><code>{{ banner.link }}</code><div class="table-actions mt-4"><button type="button" (click)="editBanner(banner)">Edit</button><button class="delete-action" type="button" (click)="deleteBanner(banner)">Delete</button></div></div></article>} @empty {<div class="admin-empty"><span>▧</span><h3>No banners added</h3><p>Add your first banner to build your campaign.</p></div>}</div>
+      </section>
+    }
+  </main>
+</div>

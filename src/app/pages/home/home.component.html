@@ -1,0 +1,73 @@
+<section class="hero-slider" aria-label="Featured collections">
+  @for (slide of slides; track slide.id; let i = $index) {
+    <div class="hero-slide" [class.active]="activeIndex === i" [style.--hero-image]="'url(' + slide.image + ')'">
+      <div class="hero-content mx-auto max-w-[1240px] px-7 sm:px-12 lg:px-16">
+        <div class="hero-copy">
+          <div class="hero-mini-logo"><span>✿</span> ARUVA <small>JEWELLERS</small></div>
+          <p class="eyebrow">THE ARUVA EDIT</p>
+          <h1>{{ slide.title }}<em>{{ slide.subtitle }}</em></h1>
+          <p class="hero-description">Thoughtfully chosen designs, beautiful details and a little everyday magic.</p>
+          <a class="gold-button" [routerLink]="slide.link">Explore the Collection <span>↗</span></a>
+        </div>
+      </div>
+    </div>
+  }
+  <button type="button" class="hero-arrow hero-prev" (click)="previousSlide()" aria-label="Previous slide">‹</button>
+  <button type="button" class="hero-arrow hero-next" (click)="nextSlide()" aria-label="Next slide">›</button>
+  <div class="hero-dots">@for (slide of slides; track slide.id; let i = $index) { <button type="button" [class.active]="activeIndex === i" (click)="goToSlide(i)" [attr.aria-label]="'Go to slide ' + (i + 1)"></button> }</div>
+</section>
+
+@if (!store.loaded()) { <p class="loading-note">Loading the collection…</p> }
+<section class="category-section section-wrap">
+  <div class="category-scroll">
+    @for (category of categories; track category.slug) {
+      <a class="category-bubble" [routerLink]="['/collections', category.slug]">
+        <span class="category-image"><img [src]="category.image" [alt]="category.name" loading="lazy" /></span>
+        <span class="category-name">{{ category.name }}</span>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="service-strip mx-auto max-w-[1240px] px-4 sm:px-7">
+  <div class="service-item"><span class="service-icon">♧</span><span><b>Free Shipping</b><small>On orders above {{ freeShippingText }}</small></span></div>
+  <div class="service-item"><span class="service-icon">⟲</span><span><b>Easy Returns</b><small>7 days hassle-free</small></span></div>
+  <div class="service-item"><span class="service-icon">♢</span><span><b>Secure Payments</b><small>100% safe & encrypted</small></span></div>
+  <div class="service-item"><span class="service-icon">✧</span><span><b>Premium Quality</b><small>Carefully crafted</small></span></div>
+  <div class="service-item"><span class="service-icon">◇</span><span><b>Loved by You</b><small>Made for happy moments</small></span></div>
+</section>
+
+<section class="section-wrap content-section">
+  <div class="section-heading"><span class="heading-flourish">✧</span><div><p class="eyebrow">THE MOST-LOVED PIECES</p><h2>Bestsellers</h2><p class="section-subtitle">Customer favourites, chosen with love</p></div><span class="heading-flourish">✧</span><a routerLink="/collections/bestsellers" class="view-all">View all <span>→</span></a></div>
+  <div class="product-grid">
+    @for (product of bestsellers; track product.id) { <app-product-card [product]="product" /> }
+  </div>
+</section>
+
+<section class="promo-grid section-wrap">
+  <a routerLink="/collections/new-arrivals" class="promo-card promo-wine"><div><p class="eyebrow">JUST LANDED</p><h2>New Arrivals<em>Just for You</em></h2><span class="promo-link">Explore the latest collection <b>→</b></span></div><img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=700&q=85" alt="New jewellery arrivals" loading="lazy" /></a>
+  <a routerLink="/collections/combos" class="promo-card promo-cream"><div><p class="eyebrow">A MATCH MADE BEAUTIFUL</p><h2>Combo<em>Collections</em></h2><p class="promo-copy">More style, more value</p><span class="promo-link">Shop combos <b>→</b></span></div><img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=700&q=85" alt="Jewellery combo collection" loading="lazy" /></a>
+</section>
+
+<section class="section-wrap occasion-section">
+  <div class="section-heading"><span class="heading-flourish">✧</span><div><p class="eyebrow">FIND YOUR MOMENT</p><h2>Shop by Occasion</h2><p class="section-subtitle">A beautiful detail for every celebration</p></div><span class="heading-flourish">✧</span></div>
+  <div class="occasion-grid">
+    <a routerLink="/collections/combos"><span>✧</span><b>Festive</b><small>Collection</small></a>
+    <a routerLink="/collections/necklaces"><span>♧</span><b>Wedding</b><small>Collection</small></a>
+    <a routerLink="/collections/earrings"><span>♢</span><b>Party</b><small>Collection</small></a>
+    <a routerLink="/collections/bestsellers"><span>✿</span><b>Everyday</b><small>Collection</small></a>
+    <a routerLink="/collections/gifts"><span>♔</span><b>Gift</b><small>Collection</small></a>
+  </div>
+</section>
+
+<section class="section-wrap content-section new-arrival-section">
+  <div class="section-heading"><span class="heading-flourish">✧</span><div><p class="eyebrow">FRESH FROM THE STUDIO</p><h2>New Arrivals</h2><p class="section-subtitle">Meet the pieces you'll want to keep close</p></div><span class="heading-flourish">✧</span><a routerLink="/collections/new-arrivals" class="view-all">Shop new <span>→</span></a></div>
+  <div class="product-grid">
+    @for (product of newArrivals; track product.id) { <app-product-card [product]="product" /> }
+  </div>
+</section>
+
+<section class="brand-story mx-auto max-w-[1240px] px-4 sm:px-7">
+  <div class="story-image"><img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1000&q=85" alt="Jewellery detail" loading="lazy" /></div>
+  <div class="story-copy"><p class="eyebrow">THE ARUVA PROMISE</p><h2>Little details.<br><em>Lasting feelings.</em></h2><p>We believe jewellery is more than an accessory. It is a little reminder of who you are, what you love and the moments worth remembering. Find your next favourite with ARUVA.</p><a routerLink="/collections/all" class="text-link">Discover ARUVA <span>→</span></a></div>
+</section>

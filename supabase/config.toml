@@ -1,0 +1,20 @@
+project_id = "aruva-jewellers"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "http://localhost:4200"
+additional_redirect_urls = ["http://localhost:4200/**"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+secure_password_change = true
+
+[auth.sms]
+enable_signup = true

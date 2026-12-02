@@ -1,0 +1,55 @@
+@if (confirmation(); as order) {
+  <section class="mx-auto max-w-2xl px-5 py-20 text-center"><div class="success-mark">✓</div><p class="eyebrow mt-6">ORDER PLACED</p><h1 class="font-display text-4xl text-[#512a20]">Thank you, {{ name.split(' ')[0] }}.</h1><p class="mx-auto mt-4 max-w-lg text-sm leading-7 text-[#816c5e]">Your order is confirmed. We will pack it with care and update you on its progress. Please keep ₹{{ order.total | number }} ready when it arrives.</p><div class="my-8 rounded-2xl border border-[#eadcc6] bg-white p-6 text-left"><div class="summary-row"><span>Order number</span><b>{{ order.orderNumber }}</b></div><div class="summary-row"><span>Order total</span><b>₹{{ order.total | number }}</b></div><div class="summary-row"><span>Payment method</span><b>Cash on Delivery</b></div><div class="summary-row"><span>Status</span><b class="text-[#8a5b22] capitalize">{{ order.status }}</b></div></div><a routerLink="/account" class="gold-button">View my orders <span>→</span></a></section>
+} @else {
+  <section class="page-banner"><div class="breadcrumbs justify-center"><a routerLink="/">Home</a><span>/</span><a routerLink="/cart">Bag</a><span>/</span><span>Checkout</span></div><p class="eyebrow mt-4">ALMOST YOURS</p><h1>Secure Checkout</h1><p>Just a few details and your favourites are on their way.</p></section>
+  <section class="mx-auto max-w-[1180px] px-4 py-10 sm:px-7 sm:py-14">
+    @if (store.cartItems().length) {
+      <div class="checkout-layout">
+        <form class="checkout-form" (ngSubmit)="placeOrder()">
+          @if (gate() === 'signin') {
+            <div class="gate-note"><b>Sign in to place your order</b><p>We keep your orders, addresses and wishlist safe in your ARUVA account. Your bag will wait for you.</p><a routerLink="/account" [queryParams]="{ redirect: '/checkout' }" class="gold-button">Sign in or create account <span>→</span></a></div>
+          } @else if (gate() === 'email') {
+            <div class="gate-note"><b>Please confirm your email</b><p>Open the confirmation link we emailed to {{ supabase.user()?.email }}, then come back here.</p><a routerLink="/account" [queryParams]="{ redirect: '/checkout' }" class="gold-button">Go to my account <span>→</span></a></div>
+          } @else if (gate() === 'phone') {
+            <div class="gate-note"><b>Verify your mobile number</b><p>For safe Cash on Delivery orders we confirm your mobile with a one-time code.</p><a routerLink="/account" [queryParams]="{ redirect: '/checkout' }" class="gold-button">Verify mobile number <span>→</span></a></div>
+          }
+
+          <div class="checkout-step"><span>01</span><div><h2>Delivery details</h2><p>Where should we send your ARUVA package?</p></div></div>
+          <div class="form-grid">
+            <label class="form-field full-span">Full name<input name="name" [(ngModel)]="name" autocomplete="name" required placeholder="Enter your full name" /></label>
+            <label class="form-field">Email address<input name="email" [value]="supabase.user()?.email ?? ''" type="email" readonly placeholder="Sign in to continue" /></label>
+            <label class="form-field">Mobile number<input name="phone" [(ngModel)]="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required maxlength="10" placeholder="10-digit mobile number" /></label>
+            <label class="form-field full-span">Address<input name="address" [(ngModel)]="address" autocomplete="address-line1" required placeholder="House / flat, street, area" /></label>
+            <label class="form-field full-span">Landmark / apartment (optional)<input name="address2" [(ngModel)]="address2" autocomplete="address-line2" placeholder="Landmark, building, floor" /></label>
+            <label class="form-field">City<input name="city" [(ngModel)]="city" autocomplete="address-level2" required placeholder="City" /></label>
+            <label class="form-field">State<input name="state" [(ngModel)]="state" autocomplete="address-level1" required placeholder="State" /></label>
+            <label class="form-field">PIN code<input name="pincode" [(ngModel)]="pincode" inputmode="numeric" maxlength="6" autocomplete="postal-code" required placeholder="6-digit PIN code" /></label>
+            <label class="form-field full-span">Order note (optional)<input name="note" [(ngModel)]="note" maxlength="300" placeholder="Anything we should know?" /></label>
+          </div>
+
+          <div class="checkout-step mt-9"><span>02</span><div><h2>Payment method</h2><p>Pay when your order arrives.</p></div></div>
+          <div class="payment-options">
+            <label class="selected"><input type="radio" name="payment" value="cod" checked /><span><b>Cash on Delivery</b><small>Pay when your order arrives</small></span><span class="payment-symbol">₹</span></label>
+            <label class="payment-disabled"><input type="radio" name="payment" value="online" disabled /><span><b>Online payment</b><small>UPI, cards and net banking — coming soon</small></span><span class="payment-symbol">◇</span></label>
+          </div>
+
+          @if (errorText()) { <p class="account-error" role="alert">{{ errorText() }}</p> }
+          <button class="checkout-submit" type="submit" [disabled]="busy() || !!gate()">{{ busy() ? 'PLACING ORDER…' : 'PLACE ORDER' }} <span>→</span></button>
+          <p class="checkout-disclaimer">By placing your order you agree to receive order updates on your registered email and mobile number.</p>
+        </form>
+
+        <aside class="order-summary checkout-summary"><h2>Your Order</h2>
+          @for (line of store.cartItems(); track line.productId) {<div class="checkout-product"><div class="checkout-product-image"><img [src]="line.product.image" [alt]="line.product.name" /><span>{{ line.quantity }}</span></div><div><b>{{ line.product.name }}</b><small>{{ line.product.category }}</small></div><strong>₹{{ line.product.price * line.quantity | number }}</strong></div>}
+          <div class="coupon-row"><input name="coupon" [(ngModel)]="couponInput" placeholder="Gift or discount code" autocapitalize="characters" /><button type="button" (click)="applyCoupon()" [disabled]="couponBusy()">{{ couponBusy() ? '…' : 'APPLY' }}</button></div>
+          @if (coupon(); as applied) {<p class="coupon-success">✓ {{ applied.code }} discount applied</p>}
+          <div class="summary-row"><span>Subtotal</span><b>₹{{ store.cartSubtotal() | number }}</b></div>
+          <div class="summary-row"><span>Shipping</span><b>{{ shipping ? ('₹' + shipping) : 'FREE' }}</b></div>
+          @if (discount) {<div class="summary-row"><span>Discount</span><b class="text-[#557a4a]">−₹{{ discount | number }}</b></div>}
+          <div class="summary-divider"></div><div class="summary-total"><span>Total</span><b>₹{{ total | number }}</b></div>
+        </aside>
+      </div>
+    } @else {
+      <div class="empty-state"><span class="empty-icon">♡</span><h2>Your bag is empty</h2><p>Add some jewellery before heading to checkout.</p><a routerLink="/collections/all" class="gold-button">Explore jewellery <span>→</span></a></div>
+    }
+  </section>
+}

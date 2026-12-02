@@ -1,0 +1,105 @@
+<div class="top-strip">
+  <div class="mx-auto flex max-w-[1440px] items-center justify-center gap-5 px-4 py-2 text-[10px] font-semibold tracking-wide text-[#fff7e7] sm:gap-9 sm:text-[11px]">
+    <span class="flex items-center gap-2"><span class="text-[#e8c678]">✦</span> Free Shipping on Orders Above {{ freeShippingText() }}</span>
+    <span class="hidden h-3 w-px bg-white/30 sm:block"></span>
+    <span class="hidden items-center gap-2 sm:flex"><span class="text-[#e8c678]">✧</span> Easy Returns & Exchanges</span>
+    <span class="hidden h-3 w-px bg-white/30 md:block"></span>
+    <span class="hidden items-center gap-2 md:flex"><span class="text-[#e8c678]">✦</span> Secure Payments</span>
+  </div>
+</div>
+
+@if (store.loadError()) {
+  <div class="load-error" role="alert"><span>{{ store.loadError() }}</span><button type="button" (click)="store.loadCatalogue()">Try again</button></div>
+}
+
+<header class="site-header sticky top-0 z-40">
+  <div class="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <button class="icon-button lg:hidden" type="button" aria-label="Open menu" (click)="mobileMenuOpen.set(!mobileMenuOpen())">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a routerLink="/" class="brand-lockup shrink-0" aria-label="Aruva Jewellers home">
+      <span class="brand-flower">✿</span>
+      <span class="brand-name">ARUVA</span>
+      <span class="brand-subtitle">JEWELLERS</span>
+    </a>
+
+    <form class="search-wrap mx-auto hidden max-w-[530px] flex-1 md:flex" (submit)="$event.preventDefault(); search()">
+      <input type="search" [ngModel]="searchText()" (ngModelChange)="searchText.set($event); showSearch.set(true)" name="desktop-search" placeholder="Search for jewellery, collections and more..." autocomplete="off" />
+      <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 5 5"/></svg></button>
+      @if (showSearch() && searchResults().length > 0) {
+        <div class="search-results">
+          @for (product of searchResults(); track product.id) {
+            <button type="button" class="search-result" (click)="openSearchResult(product.slug)">
+              <img [src]="product.image" [alt]="product.name" />
+              <span><b>{{ product.name }}</b><small>₹{{ product.price | number }}</small></span>
+            </button>
+          }
+        </div>
+      }
+    </form>
+
+    <div class="ml-auto flex shrink-0 items-center gap-3 sm:gap-5 lg:gap-7">
+      <a routerLink="/account" class="header-action"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20c.5-3.6 2.8-5.5 6.8-5.5s6.3 1.9 6.8 5.5"/></svg><span class="hidden sm:block">{{ accountLabel() }}</span></a>
+      <a routerLink="/wishlist" class="header-action relative"><svg viewBox="0 0 24 24"><path d="M20.5 8.5c0 5.1-8.5 11-8.5 11s-8.5-5.9-8.5-11a4.5 4.5 0 0 1 8.5-1.9 4.5 4.5 0 0 1 8.5 1.9Z"/></svg><span class="hidden sm:block">Wishlist</span>@if (store.wishlist().length) {<i class="count-dot">{{ store.wishlist().length }}</i>}</a>
+      <a routerLink="/cart" class="header-action relative"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.1 11.1a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span class="hidden sm:block">Bag</span><i class="count-dot cart-count">{{ store.cartCount() }}</i></a>
+    </div>
+  </div>
+
+  <form class="mobile-search mx-4 mb-3 flex md:hidden" (submit)="$event.preventDefault(); search()">
+    <input type="search" [ngModel]="searchText()" (ngModelChange)="searchText.set($event)" name="mobile-search" placeholder="Search jewellery..." />
+    <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 5 5"/></svg></button>
+  </form>
+
+  <nav class="desktop-nav hidden lg:block" aria-label="Main navigation">
+    <div class="mx-auto flex max-w-[1180px] items-center justify-center gap-7 px-4 py-3 xl:gap-9">
+      <a routerLink="/" routerLinkActive="nav-active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/collections/new-arrivals">New Arrivals</a>
+      <a routerLink="/collections/bestsellers">Bestsellers</a>
+      <a routerLink="/collections/earrings">Earrings <span class="nav-chevron">⌄</span></a>
+      <a routerLink="/collections/necklaces">Necklaces <span class="nav-chevron">⌄</span></a>
+      <a routerLink="/collections/rings">Rings</a>
+      <a routerLink="/collections/bracelets">Bracelets</a>
+      <a routerLink="/collections/pendants">Pendants</a>
+      <a routerLink="/collections/combos">Combos</a>
+      <a routerLink="/collections/gifts">Gifts</a>
+      <a routerLink="/collections/sale" class="sale-link">Sale</a>
+    </div>
+  </nav>
+
+  @if (mobileMenuOpen()) {
+    <div class="mobile-nav lg:hidden">
+      <div class="mobile-nav-head"><span>Shop ARUVA</span><button type="button" aria-label="Close menu" (click)="closeMobileMenu()">✕</button></div>
+      <a routerLink="/" (click)="closeMobileMenu()">Home</a>
+      @for (category of categories; track category.slug) {
+        <a [routerLink]="['/collections', category.slug]" (click)="closeMobileMenu()">{{ category.name }} <span>→</span></a>
+      }
+      <a routerLink="/collections/bestsellers" (click)="closeMobileMenu()">Bestsellers</a>
+    </div>
+    <button class="mobile-scrim lg:hidden" aria-label="Close menu" type="button" (click)="closeMobileMenu()"></button>
+  }
+</header>
+
+<main class="min-h-[60vh]"><router-outlet /></main>
+
+<footer class="site-footer">
+  <div class="newsletter-band">
+    <div class="mx-auto flex max-w-[1180px] flex-col items-center justify-between gap-5 px-5 py-9 text-center md:flex-row md:text-left">
+      <div><p class="eyebrow text-[#d5b26b]">A LITTLE NOTE FROM US</p><h2 class="font-display text-2xl text-[#fff9ee] sm:text-3xl">Stay in the ARUVA circle</h2><p class="mt-1 text-sm text-white/65">New drops, thoughtful styling and special surprises.</p></div>
+      <form class="newsletter-form" (submit)="$event.preventDefault(); subscribe(newsletterEmail)">
+        <input #newsletterEmail type="email" name="newsletter-email" placeholder="Enter your email address" aria-label="Email address" required />
+        <button type="submit">SUBSCRIBE <span>→</span></button>
+      </form>
+    </div>
+  </div>
+  <div class="mx-auto grid max-w-[1180px] grid-cols-2 gap-9 px-5 py-12 sm:grid-cols-4 lg:gap-14">
+    <div class="col-span-2 sm:col-span-1"><a routerLink="/" class="brand-lockup footer-brand"><span class="brand-flower">✿</span><span class="brand-name">ARUVA</span><span class="brand-subtitle">JEWELLERS</span></a><p class="mt-5 max-w-[240px] text-sm leading-7 text-[#765d51]">Jewellery that celebrates your moments, your style and your story.</p><div class="mt-5 flex gap-3"><a class="social-circle" href="https://instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram">ig</a><a class="social-circle" href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">f</a><a class="social-circle" [href]="supportWhatsapp()" target="_blank" rel="noreferrer" aria-label="WhatsApp">wa</a></div></div>
+    <div><h3 class="footer-heading">SHOP</h3><a routerLink="/collections/new-arrivals">New Arrivals</a><a routerLink="/collections/bestsellers">Bestsellers</a><a routerLink="/collections/earrings">Earrings</a><a routerLink="/collections/necklaces">Necklaces</a><a routerLink="/collections/rings">Rings</a></div>
+    <div><h3 class="footer-heading">HELP & INFO</h3><a routerLink="/account">My Account</a><a routerLink="/cart">Shopping Bag</a><a routerLink="/collections/all">Shop All</a><a href="mailto:hello@aruvajewellers.com">Contact Us</a>@if (supabase.isAdmin()) {<a routerLink="/admin" class="admin-footer-link">Store Admin</a>}</div>
+    <div><h3 class="footer-heading">OUR PROMISE</h3><p>Thoughtful designs</p><p>Secure checkout</p><p>Easy returns</p><p>Carefully packed orders</p><p class="mt-5 text-xs text-[#9b816e]">For orders & enquiries<br><b class="text-[#5c3025]">{{ supportPhone() }}</b></p></div>
+  </div>
+  <div class="border-t border-[#e7d9c4]"><div class="mx-auto flex max-w-[1180px] flex-col items-center justify-between gap-2 px-5 py-5 text-[11px] text-[#8b7365] sm:flex-row"><span>© {{ year }} ARUVA JEWELLERS. All rights reserved.</span><span>Designed with care · Made for every occasion</span></div></div>
+</footer>
+
+@if (notice.visible()) {
+  <div class="toast-message" role="status"><span>✦</span>{{ notice.message() }}</div>
+}

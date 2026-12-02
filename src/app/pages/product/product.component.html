@@ -1,0 +1,35 @@
+@if (product(); as product) {
+  <section class="mx-auto max-w-[1240px] px-4 py-7 sm:px-7 sm:py-10">
+    <div class="breadcrumbs mb-6"><a routerLink="/">Home</a><span>/</span><a [routerLink]="['/collections', product.categorySlug || 'all']">{{ product.category || 'Shop' }}</a><span>/</span><span>{{ product.name }}</span></div>
+    <div class="product-detail-layout">
+      <div class="product-gallery">
+        <div class="product-main-image"><img [src]="product.images[selectedImage()] || product.image" [alt]="product.name" />@if(product.badge){<span class="product-badge">{{ product.badge }}</span>}</div>
+        <div class="product-thumbnails">@for (image of product.images; track $index; let i = $index) {<button type="button" [class.active]="selectedImage() === i" (click)="selectedImage.set(i)"><img [src]="image" [alt]="product.name + ' view ' + (i + 1)" /></button>}</div>
+      </div>
+      <div class="product-detail-copy">
+        <p class="eyebrow">ARUVA SIGNATURE COLLECTION</p>
+        <h1>{{ product.name }}</h1>
+        <div class="detail-price"><b>₹{{ product.price | number }}</b>@if (discount()) {<del>₹{{ product.compareAt | number }}</del><span>{{ discount() }}% OFF</span>}</div>
+        <p class="tax-note">Inclusive of all taxes</p>
+        <div class="detail-divider"></div>
+        <p class="detail-short-description">{{ product.description }}</p>
+        @if (product.colors.length) {<div class="variant-block"><label>Colour / Finish: <b>{{ selectedColor() }}</b></label><div class="variant-options">@for (color of product.colors; track color) {<button type="button" [class.selected]="selectedColor() === color" (click)="selectedColor.set(color)">{{ color }}</button>}</div></div>}
+        <div class="purchase-row"><div class="quantity-stepper"><button type="button" (click)="decrease()" aria-label="Decrease quantity">−</button><span>{{ quantity() }}</span><button type="button" (click)="increase()" aria-label="Increase quantity">＋</button></div><button type="button" class="detail-wishlist" [class.is-active]="store.isWishlisted(product.id)" (click)="toggleWishlist()" aria-label="Add to wishlist">♡</button></div>
+        @if (product.inStock && product.stock <= 5) {<p class="low-stock detail-low-stock">Only {{ product.stock }} left in stock</p>}
+        <button type="button" class="detail-add-button" [disabled]="!product.inStock" (click)="addToCart()">{{ product.inStock ? 'ADD TO BAG' : 'OUT OF STOCK' }} <span>→</span></button>
+        <a routerLink="/cart" class="detail-buy-button">VIEW BAG & CHECKOUT</a>
+        <div class="delivery-check"><b>✧ A little reassurance</b><p>Carefully packed · Secure checkout · Easy 7-day returns</p></div>
+        <div class="detail-accordions">
+          <div class="accordion-item"><button type="button" (click)="openAccordion.set(openAccordion() === 'description' ? '' : 'description')">Product details <span>{{ openAccordion() === 'description' ? '−' : '+' }}</span></button>@if(openAccordion() === 'description'){<p>{{ product.description }}<br><br><b>Material:</b> {{ product.material }}<br><b>Finish:</b> {{ product.finish }}</p>}</div>
+          <div class="accordion-item"><button type="button" (click)="openAccordion.set(openAccordion() === 'shipping' ? '' : 'shipping')">Shipping & returns <span>{{ openAccordion() === 'shipping' ? '−' : '+' }}</span></button>@if(openAccordion() === 'shipping'){<p>{{ shippingNote() }}</p>}</div>
+          <div class="accordion-item"><button type="button" (click)="openAccordion.set(openAccordion() === 'care' ? '' : 'care')">Jewellery care <span>{{ openAccordion() === 'care' ? '−' : '+' }}</span></button>@if(openAccordion() === 'care'){<p>Store your jewellery in a dry pouch, keep away from perfumes and moisture, and wipe gently with a soft dry cloth after use.</p>}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  @if (relatedProducts().length) {<section class="mx-auto max-w-[1240px] px-4 pb-16 sm:px-7"><div class="section-heading"><span class="heading-flourish">✧</span><div><p class="eyebrow">YOU MAY ALSO LOVE</p><h2>Complete the Look</h2></div><span class="heading-flourish">✧</span></div><div class="product-grid">@for (item of relatedProducts(); track item.id) {<app-product-card [product]="item" />}</div></section>}
+} @else if (!store.loaded()) {
+  <div class="empty-state py-24"><span class="empty-icon">✧</span><h2>Loading…</h2></div>
+} @else {
+  <div class="empty-state py-24"><span class="empty-icon">✧</span><h2>We couldn't find this piece</h2><p>It may have moved to another collection.</p><a routerLink="/collections/all" class="gold-button">Explore all jewellery <span>→</span></a></div>
+}
