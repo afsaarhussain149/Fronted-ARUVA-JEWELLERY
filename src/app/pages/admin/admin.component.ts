@@ -8,6 +8,7 @@ import { SupabaseService } from '../../core/supabase/supabase.service';
 import { errorMessage, mediaUrl, slugify, toPaise } from '../../core/mappers';
 import { Category, OrderStatus, Product, PromoBanner, StoreOrder } from '../../models/store.models';
 import { AdminVideosComponent } from './admin-videos.component';
+import { AdminLookSlidesComponent } from './admin-look-slides.component';
 
 type AdminTab = 'overview' | 'products' | 'categories' | 'orders' | 'banners';
 
@@ -24,7 +25,7 @@ export const ORDER_STATUSES: OrderStatus[] = ['placed', 'confirmed', 'processing
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AdminVideosComponent],
+  imports: [CommonModule, FormsModule, RouterLink, AdminVideosComponent, AdminLookSlidesComponent],
   templateUrl: './admin.component.html'
 })
 export class AdminComponent {
