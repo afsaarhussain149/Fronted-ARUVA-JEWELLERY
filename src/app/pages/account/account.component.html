@@ -1,7 +1,7 @@
 <section class="account-page">
   @if (supabase.recoveryMode() && supabase.user()) {
     <div class="account-card">
-      <div class="account-logo"><span>✿</span><b>ARUVA</b><small>JEWELLERS</small></div>
+      <div class="account-logo"><img src="assets/aruva-logo.png" alt="ARUVA JEWELLERS" width="560" height="407" /></div>
       <p class="eyebrow">ALMOST DONE</p>
       <h1>New password</h1>
       <p class="account-intro">Choose a new password for your ARUVA account.</p>
@@ -13,7 +13,7 @@
     </div>
   } @else if (supabase.user(); as user) {
     <div class="account-card account-wide">
-      <div class="account-logo"><span>✿</span><b>ARUVA</b><small>JEWELLERS</small></div>
+      <div class="account-logo"><img src="assets/aruva-logo.png" alt="ARUVA JEWELLERS" width="560" height="407" /></div>
       <p class="eyebrow">MY ACCOUNT</p>
       <h1>Hello, {{ supabase.displayName() }}.</h1>
 
@@ -67,7 +67,7 @@
     </div>
   } @else {
     <div class="account-card">
-      <div class="account-logo"><span>✿</span><b>ARUVA</b><small>JEWELLERS</small></div>
+      <div class="account-logo"><img src="assets/aruva-logo.png" alt="ARUVA JEWELLERS" width="560" height="407" /></div>
       <p class="eyebrow">WELCOME TO ARUVA</p>
       <h1>{{ mode() === 'signin' ? 'Come on in.' : mode() === 'signup' ? 'Join the circle.' : 'Reset password' }}</h1>
       <p class="account-intro">

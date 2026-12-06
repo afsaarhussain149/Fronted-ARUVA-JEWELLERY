@@ -37,6 +37,9 @@ export class AppComponent {
     const digits = this.store.settings().supportPhone.replace(/\D/g, '');
     return digits.length === 10 ? `https://wa.me/91${digits}` : 'https://wa.me/';
   });
+
+  readonly whatsappChatLink = computed(() =>
+    `${this.supportWhatsapp()}?text=${encodeURIComponent("Hi! I'm interested in your products.")}`);
   readonly year = new Date().getFullYear();
 
   search(): void {
