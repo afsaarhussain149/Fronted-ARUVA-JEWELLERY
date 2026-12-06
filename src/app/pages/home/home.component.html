@@ -3,11 +3,11 @@
     <div class="hero-slide" [class.active]="activeIndex === i" [style.--hero-image]="'url(' + slide.image + ')'">
       <div class="hero-content mx-auto max-w-[1240px] px-7 sm:px-12 lg:px-16">
         <div class="hero-copy">
-          <div class="hero-mini-logo"><span>✿</span> ARUVA <small>JEWELLERS</small></div>
-          <p class="eyebrow">THE ARUVA EDIT</p>
+          <a routerlink="/" aria-label="Aruva Jewellers home" class="brand-lockup footer-brand" href="/"><img src="assets/aruva-logo.png" alt="ARUVA JEWELLERS" width="500" height="400"></a>
+
           <h1>{{ slide.title }}<em>{{ slide.subtitle }}</em></h1>
           <p class="hero-description">Thoughtfully chosen designs, beautiful details and a little everyday magic.</p>
-          <a class="gold-button" [routerLink]="slide.link">Explore the Collection <span>↗</span></a>
+          <a class="gold-button" routerLink="/collections/all">Explore the Collection <span>↗</span></a>
         </div>
       </div>
     </div>
@@ -60,6 +60,7 @@
   </div>
 </section>
 
+<app-video-showcase />
 <section class="section-wrap content-section new-arrival-section">
   <div class="section-heading"><span class="heading-flourish">✧</span><div><p class="eyebrow">FRESH FROM THE STUDIO</p><h2>New Arrivals</h2><p class="section-subtitle">Meet the pieces you'll want to keep close</p></div><span class="heading-flourish">✧</span><a routerLink="/collections/new-arrivals" class="view-all">Shop new <span>→</span></a></div>
   <div class="product-grid">

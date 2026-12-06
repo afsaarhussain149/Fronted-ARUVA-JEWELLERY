@@ -3,11 +3,12 @@ import { Component, OnDestroy, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StoreService } from '../../core/store.service';
 import { ProductCardComponent } from '../../shared/product-card.component';
+import { VideoShowcaseComponent } from '../../shared/video-showcase.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, ProductCardComponent],
+  imports: [CommonModule, RouterLink, ProductCardComponent, VideoShowcaseComponent],
   templateUrl: './home.component.html'
 })
 export class HomeComponent implements OnDestroy {
